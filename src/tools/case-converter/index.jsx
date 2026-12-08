@@ -5,6 +5,7 @@ import FormatterOutput from '../../shared/components/FormatterOutput.jsx'
 import FormatterInput from '../../shared/components/FormatterInput.jsx'
 import { SplitWorkspace } from '../../shared/components/SplitWorkspace.jsx'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
+import { useAutoRun } from '../../shared/hooks/useAutoRun.js'
 import { copyText } from '../../shared/utils/clipboard.js'
 import { downloadTextFile } from '../../shared/utils/download.js'
 import { readTextFile } from '../../shared/utils/fileReader.js'
@@ -36,6 +37,7 @@ export default function CaseConverterTool() {
     const [result, setResult] = useState('')
     const [mode, setMode] = useState('Lower Case')
     const run = () => setResult(convertCase(value, mode))
+    useAutoRun(run, [value, mode])
     const openFile = async (file) => { setValue(await readTextFile(file)); setResult(''); message.success('Da mo file.'); return false }
     const copy = async () => { const copyResult = await copyText(result || value); message[copyResult.ok ? 'success' : 'warning'](copyResult.message) }
     const actions = useMemo(() => <><Upload beforeUpload={openFile} showUploadList={false} accept=".txt,.md,.log"><Button icon={<FileUp size={16} />}>Open</Button></Upload><Button icon={<LetterText size={16} />} type="primary" onClick={run}>Convert</Button><Button icon={<Clipboard size={16} />} onClick={copy}>Copy</Button><Button icon={<Download size={16} />} onClick={() => downloadTextFile(result || value, 'converted-case.txt')}>Download</Button><RevertExample onClick={() => { setValue(caseConverterExample); setResult('') }} /></>, [result, value, mode])

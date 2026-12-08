@@ -9,6 +9,7 @@ async function getMermaid() {
         mermaidInstance.initialize({
             startOnLoad: false,
             theme: 'default',
+            htmlLabels: false,
             securityLevel: 'strict',
             suppressErrorRendering: true,
             suppressErrorLogging: true
@@ -40,6 +41,7 @@ export function MermaidPreview({ value, theme }) {
             try {
                 const mermaid = await getMermaid()
                 mermaid.initialize({
+                    htmlLabels: false,
                     theme: theme?.toLowerCase() === 'dark' ? 'dark' : 'default'
                 })
                 const result = await mermaid.render(

@@ -68,6 +68,8 @@
     flex-shrink: 0;
     line-height: 1;
     border-radius: 2px;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .fo-fold-toggle:hover {

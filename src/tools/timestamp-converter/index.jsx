@@ -3,6 +3,7 @@ import { Button, Input, message, Radio } from 'antd'
 import { CalendarClock, Clipboard, Download, TimerReset } from 'lucide-react'
 import { SplitWorkspace } from '../../shared/components/SplitWorkspace.jsx'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
+import { useAutoRun } from '../../shared/hooks/useAutoRun.js'
 import FormatterOutput from '../../shared/components/FormatterOutput.jsx'
 import FormatterInput from '../../shared/components/FormatterInput.jsx'
 import { copyText } from '../../shared/utils/clipboard.js'
@@ -53,6 +54,8 @@ export default function TimestampConverterTool() {
         }
         run((input) => timestampToDate(input, unit))
     }
+
+    useAutoRun(convert, [value, direction, unit])
 
     const fillNow = () => {
         setValue(String(Math.floor(Date.now() / 1000)))

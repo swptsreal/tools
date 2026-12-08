@@ -5,6 +5,7 @@ import FormatterOutput from '../../shared/components/FormatterOutput.jsx'
 import FormatterInput from '../../shared/components/FormatterInput.jsx'
 import { SplitWorkspace } from '../../shared/components/SplitWorkspace.jsx'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
+import { useAutoRun } from '../../shared/hooks/useAutoRun.js'
 import { copyText } from '../../shared/utils/clipboard.js'
 import { downloadTextFile } from '../../shared/utils/download.js'
 import { readTextFile } from '../../shared/utils/fileReader.js'
@@ -45,6 +46,8 @@ export default function HashGeneratorTool() {
             setError(`Hash failed: ${err.message}`)
         }
     }
+
+    useAutoRun(runGenerate, [value, algorithm])
 
     const openFile = async (file) => {
         setValue(await readTextFile(file))

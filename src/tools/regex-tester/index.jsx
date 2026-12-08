@@ -4,6 +4,7 @@ import { Clipboard, Download, Regex } from 'lucide-react'
 import { SplitWorkspace } from '../../shared/components/SplitWorkspace.jsx'
 import FormatterInput from '../../shared/components/FormatterInput.jsx'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
+import { useAutoRun } from '../../shared/hooks/useAutoRun.js'
 import { copyText } from '../../shared/utils/clipboard.js'
 import { downloadTextFile } from '../../shared/utils/download.js'
 import { loadDraft, saveDraft } from '../../shared/utils/localDraft.js'
@@ -42,6 +43,7 @@ export default function RegexTesterTool() {
     useEffect(() => saveDraft(`${toolId}-replacement`, replacement), [replacement])
     useEffect(() => saveDraft(toolId, value), [value])
     const run = () => setResult(runRegex(pattern, flags, value, replacement))
+    useAutoRun(run, [pattern, flags, replacement, value])
     const output = `${result.matches.length} matches\n${result.replaced}`
     const copy = async () => { const res = await copyText(output); message[res.ok ? 'success' : 'warning'](res.message) }
     const reset = () => { setPattern('(user)@(example)\\.com'); setFlags('gi'); setReplacement('$1@test.dev'); setValue(regexTesterExample); setResult(runRegex('(user)@(example)\\.com', 'gi', regexTesterExample, '$1@test.dev')) }

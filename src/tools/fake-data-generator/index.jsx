@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import FormatterOutput from '../../shared/components/FormatterOutput.jsx'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
+import { useAutoRun } from '../../shared/hooks/useAutoRun.js'
 import { copyText } from '../../shared/utils/clipboard.js'
 import { downloadTextFile } from '../../shared/utils/download.js'
 import { fakeDataDefaults, FIELD_TYPES } from './example.js'
@@ -271,6 +272,14 @@ export default function FakeDataGeneratorTool() {
                 : toCsv(records)
         )
     }
+
+    useAutoRun(
+        () => {
+            if (!fields.some((field) => field.label.trim())) return
+            generate()
+        },
+        [fields, count, format]
+    )
 
     const copy = async () => {
         const copyResult = await copyText(result)

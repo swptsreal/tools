@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 
 const breakpoints = [
@@ -223,6 +224,42 @@ test('shows converter tools in sidebar navigation', async ({ page }) => {
     await expect(page.getByRole('link', { name: /CSV JSON Converter/ })).toBeVisible()
     await expect(page.getByRole('link', { name: /Timestamp Converter/ })).toBeVisible()
     await expect(page.getByRole('link', { name: /Color Converter/ })).toBeVisible()
+})
+
+test('sidebar search filters tools by name and description', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/tools/json-compare')
+
+    const sidebar = page.locator('.desktop-sidebar')
+    const search = sidebar.getByLabel('Search tools')
+
+    await expect(search).toBeVisible()
+    await search.fill('mermaid')
+
+    await expect(sidebar.getByRole('link', { name: 'Mermaid Preview' })).toBeVisible()
+    await expect(sidebar.getByRole('link', { name: 'JSON Compare' })).toHaveCount(0)
+
+    await search.fill('no-such-tool')
+    await expect(sidebar).toContainText('No tools found')
+
+    await search.fill('')
+    await expect(sidebar.getByRole('link', { name: 'JSON Compare' })).toBeVisible()
+})
+
+test('mobile sidebar search filters tools in the drawer', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/tools/json-compare')
+
+    await page.getByRole('button', { name: 'Open navigation' }).click()
+
+    const drawer = page.locator('.ant-drawer')
+    const search = drawer.getByLabel('Search tools')
+
+    await expect(search).toBeVisible()
+    await search.fill('uuid')
+
+    await expect(drawer.getByRole('link', { name: 'UUID Generator' })).toBeVisible()
+    await expect(drawer.getByRole('link', { name: 'JSON Compare' })).toHaveCount(0)
 })
 
 test('converts JSON to YAML offline', async ({ page }) => {
@@ -685,6 +722,48 @@ test('formatter output collapses and expands blocks', async ({ page }) => {
     await expect(page.locator('.fo-folded')).toHaveCount(0)
 })
 
+test('formatter output selection excludes fold toggle glyphs', async ({ page }) => {
+    await page.goto('/tools/json-formatter')
+    await page.locator('textarea').fill('{"a":{"b":1},"c":2}')
+    await page.getByRole('button', { name: 'Format' }).click()
+
+    const selected = await page.locator('.fo-output').evaluate((element) => {
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        const selection = window.getSelection()
+        selection.removeAllRanges()
+        selection.addRange(range)
+        return selection.toString()
+    })
+
+    expect(selected).toContain('"a"')
+    expect(selected).not.toContain('▼')
+    expect(selected).not.toContain('▶')
+})
+
+test('json compare selection excludes diff gutter signs', async ({ page }) => {
+    await page.goto('/tools/json-compare')
+
+    const editors = page.locator('textarea')
+    await editors.nth(0).fill('{"a":1,"b":2}')
+    await editors.nth(1).fill('{"a":1,"b":3,"c":4}')
+    await page.getByRole('button', { name: 'Compare' }).click()
+
+    const selected = await page.locator('.json-compare-diff').evaluate((element) => {
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        const selection = window.getSelection()
+        selection.removeAllRanges()
+        selection.addRange(range)
+        return selection.toString()
+    })
+
+    expect(selected).toContain('"b": 2')
+    expect(selected).toContain('"c": 4')
+    expect(selected).not.toContain('+')
+    expect(selected).not.toContain('-')
+})
+
 test('formatter output search opens on Ctrl+F and highlights matches', async ({ page }) => {
     await page.goto('/tools/json-formatter')
     await page.locator('textarea').fill('{"name":"Useful Tools","items":[1,2]}')
@@ -1088,7 +1167,7 @@ test('generates fake data records offline', async ({ page }) => {
 
     await expect(page.getByRole('heading', { name: 'Fake Data Generator' })).toBeVisible()
     await page.getByLabel('Records').fill('2')
-    await page.getByRole('main').getByRole('button', { name: 'Generate Data' }).click()
+    await page.getByRole('main').getByRole('button', { name: 'Generate' }).click()
 
     const output = page.locator('.fo-output')
     await expect(output).toContainText('"id"')
@@ -1522,25 +1601,174 @@ test('formats, minifies, and validates XML offline', async ({ page }) => {
     await expect(page.locator('.formatter-error')).toContainText('Invalid XML')
 })
 
-test('compares JSON objects and reports added removed changed fields', async ({ page }) => {
+test('compares JSON ignoring object key and array item order', async ({ page }) => {
     await page.goto('/tools/json-compare')
 
     await expect(page.getByRole('heading', { name: 'JSON Compare' })).toBeVisible()
 
     const editors = page.locator('textarea')
-    await editors.nth(0).fill('{"name":"tool","version":1,"old":true}')
-    await editors.nth(1).fill('{"name":"toolkit","version":1,"new":true}')
+    await editors.nth(0).fill('{"name":"tool","version":1,"tags":["alpha","beta"],"old":true}')
+    await editors.nth(1).fill('{"tags":["beta","alpha","gamma"],"version":1,"name":"tool"}')
 
     await page.getByRole('button', { name: 'Compare' }).click()
 
-    await expect(page.getByRole('heading', { name: 'Changed' })).toBeVisible()
-    await expect(page.locator('.json-compare-results')).toContainText('name')
-    await expect(page.getByRole('heading', { name: 'Removed' })).toBeVisible()
-    await expect(page.locator('.json-compare-results')).toContainText('old')
-    await expect(page.getByRole('heading', { name: 'Added' })).toBeVisible()
-    await expect(page.locator('.json-compare-results')).toContainText('new')
+    const added = page.locator('.json-compare-line.is-added')
+    const removed = page.locator('.json-compare-line.is-removed')
+
+    await expect(added).toHaveCount(1)
+    await expect(added.first()).toContainText('"gamma"')
+    await expect(removed).toHaveCount(1)
+    await expect(removed.first()).toContainText('"old"')
+    await expect(page.locator('.json-compare-stats')).toContainText('1 added')
+    await expect(page.locator('.json-compare-stats')).toContainText('1 removed')
+
+    await page.getByRole('checkbox', { name: 'Show unchanged' }).uncheck()
+    await expect(page.locator('.json-compare-line.is-unchanged')).toHaveCount(0)
+})
+
+test('renders changed JSON values as a removed and an added line', async ({ page }) => {
+    await page.goto('/tools/json-compare')
+
+    const editors = page.locator('textarea')
+    await editors.nth(0).fill('{"theme":"light","keep":true}')
+    await editors.nth(1).fill('{"theme":"calm","keep":true}')
+
+    await page.getByRole('button', { name: 'Compare' }).click()
+
+    await expect(page.locator('.json-compare-line.is-removed')).toContainText('"theme": "light"')
+    await expect(page.locator('.json-compare-line.is-added')).toContainText('"theme": "calm"')
+})
+
+test('compares arrays by position when ignore array order is off', async ({ page }) => {
+    await page.goto('/tools/json-compare')
+
+    const editors = page.locator('textarea')
+    await editors.nth(0).fill('{"items":["alpha","beta"]}')
+    await editors.nth(1).fill('{"items":["beta","alpha"]}')
+
+    const ignoreOrder = page.getByRole('checkbox', { name: 'Ignore array order' })
+    await expect(ignoreOrder).toBeChecked()
+    await ignoreOrder.uncheck()
+
+    await page.getByRole('button', { name: 'Compare' }).click()
+
+    await expect(page.locator('.json-compare-line.is-added')).toHaveCount(2)
+    await expect(page.locator('.json-compare-line.is-removed')).toHaveCount(2)
+})
+
+test('matches reordered array objects by identity field', async ({ page }) => {
+    await page.goto('/tools/json-compare')
+
+    const editors = page.locator('textarea')
+    await editors
+        .nth(0)
+        .fill(
+            '{"users":[{"id":1,"name":"Ada","role":"admin"},{"id":2,"name":"Linus","role":"user"}]}'
+        )
+    await editors
+        .nth(1)
+        .fill(
+            '{"users":[{"id":2,"name":"Linus","role":"maintainer"},{"id":1,"name":"Ada","role":"admin"}]}'
+        )
+
+    await page.getByRole('button', { name: 'Compare' }).click()
+
+    await expect(page.locator('.json-compare-line.is-removed')).toHaveCount(1)
+    await expect(page.locator('.json-compare-line.is-removed')).toContainText(
+        '"role": "user"'
+    )
+    await expect(page.locator('.json-compare-line.is-added')).toHaveCount(1)
+    await expect(page.locator('.json-compare-line.is-added')).toContainText(
+        '"role": "maintainer"'
+    )
+})
+
+test('reports identical JSON as having no differences', async ({ page }) => {
+    await page.goto('/tools/json-compare')
+
+    const editors = page.locator('textarea')
+    await editors.nth(0).fill('{"b":2,"a":[1,2]}')
+    await editors.nth(1).fill('{"a":[2,1],"b":2}')
+
+    await page.getByRole('button', { name: 'Compare' }).click()
+
+    await expect(page.locator('.json-compare-stats')).toContainText('0 added')
+    await expect(page.locator('.json-compare-stats')).toContainText('0 removed')
+    await expect(page.locator('.json-compare-line.is-added')).toHaveCount(0)
+    await expect(page.locator('.json-compare-line.is-removed')).toHaveCount(0)
+})
+
+test('formatter tools run automatically on open and after typing', async ({ page }) => {
+    await page.goto('/tools/json-formatter')
+
+    await expect(page.locator('.fo-output')).toContainText('"name"')
+
+    await page.locator('textarea').fill('{"auto":true}')
+
+    await expect(page.locator('.fo-output')).toContainText('"auto": true')
+})
+
+test('json compare runs automatically without pressing Compare', async ({ page }) => {
+    await page.goto('/tools/json-compare')
+
+    await expect(page.locator('.json-compare-line.is-added').first()).toBeVisible()
+    await expect(page.locator('.json-compare-stats')).not.toContainText('0 added')
+
+    const editors = page.locator('textarea')
+    await editors.nth(0).fill('{"a":1}')
+    await editors.nth(1).fill('{"a":1}')
+
+    await expect(page.locator('.json-compare-stats')).toContainText('0 added')
+    await expect(page.locator('.json-compare-stats')).toContainText('0 removed')
+})
+
+test('generator tools run automatically on open', async ({ page }) => {
+    await page.goto('/tools/password-generator')
+
+    await expect(page.locator('.fo-output')).toContainText(/[A-Za-z0-9]/)
+})
+
+test('reports invalid JSON in the JSON compare tool', async ({ page }) => {
+    await page.goto('/tools/json-compare')
+
+    const editors = page.locator('textarea')
+    await editors.nth(0).fill('{"name":"tool"}')
+    await editors.nth(1).fill('{"name":"tool"}')
+    await page.getByRole('button', { name: 'Compare' }).click()
 
     await editors.nth(0).fill('{"name":}')
     await page.getByRole('button', { name: 'Compare' }).click()
     await expect(page.locator('.formatter-error')).toContainText('Invalid original JSON')
+})
+
+test('markdown preview downloads a PDF with only the rendered document', async ({ page }) => {
+    await page.goto('/tools/markdown-preview')
+
+    await expect(page.locator('.markdown-preview')).toContainText('Useful Tools')
+
+    const downloadPromise = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'PDF' }).click()
+    const download = await downloadPromise
+
+    expect(download.suggestedFilename()).toBe('markdown-preview.pdf')
+
+    const buffer = await readFile(await download.path())
+    expect(buffer.subarray(0, 5).toString()).toBe('%PDF-')
+    expect(buffer.length).toBeGreaterThan(5_000)
+})
+
+test('mermaid preview downloads a landscape PDF of the diagram', async ({ page }) => {
+    await page.goto('/tools/mermaid-preview')
+
+    await expect(page.locator('.mermaid-svg svg').first()).toBeVisible()
+
+    const downloadPromise = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'PDF' }).click()
+    const download = await downloadPromise
+
+    expect(download.suggestedFilename()).toBe('mermaid-diagram.pdf')
+
+    const buffer = await readFile(await download.path())
+    expect(buffer.subarray(0, 5).toString()).toBe('%PDF-')
+    expect(buffer.length).toBeGreaterThan(5_000)
 })

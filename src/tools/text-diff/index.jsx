@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Button, message } from 'antd'
 import { Clipboard, Download, GitCompare } from 'lucide-react'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
+import { useAutoRun } from '../../shared/hooks/useAutoRun.js'
 import FormatterInput from '../../shared/components/FormatterInput.jsx'
 import { copyText } from '../../shared/utils/clipboard.js'
 import { downloadTextFile } from '../../shared/utils/download.js'
@@ -36,6 +37,7 @@ export default function TextDiffTool() {
     const [rows, setRows] = useState(() => diffLines(originalExample, changedExample))
     const output = serializeRows(rows)
     const compare = () => setRows(diffLines(original, changed))
+    useAutoRun(compare, [original, changed])
     const reset = () => {
         setOriginal(originalExample)
         setChanged(changedExample)

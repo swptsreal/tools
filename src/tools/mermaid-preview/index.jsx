@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Button, message, Popover, Radio, Upload } from 'antd'
-import { Clipboard, Download, FileUp, RotateCcw, Share2 } from 'lucide-react'
+import { Clipboard, Download, FileDown, FileUp, RotateCcw, Share2 } from 'lucide-react'
 import pako from 'pako'
 import { SplitWorkspace } from '../../shared/components/SplitWorkspace.jsx'
 import FormatterInput from '../../shared/components/FormatterInput.jsx'
@@ -15,6 +15,7 @@ import { MermaidPreview } from './Preview.jsx'
 import './style.css'
 import RevertExample from '../../shared/components/RevertExample.jsx'
 import { deserializeState, serializeState } from '../../shared/utils/share.js'
+import { exportMermaidPdf } from '../../shared/utils/exportPdf.js'
 
 const toolId = 'mermaid-preview'
 
@@ -87,6 +88,24 @@ export default function MermaidPreviewTool() {
         )
     }
 
+    const downloadPdf = async () => {
+        const diagram = document.querySelector('.mermaid-svg')
+        if (!diagram) {
+            message.warning('Diagram is not ready yet.')
+            return
+        }
+
+        const hideLoading = message.loading('Generating PDF...', 0)
+        try {
+            await exportMermaidPdf(diagram)
+            message.success('PDF downloaded.')
+        } catch (error) {
+            message.error(`Could not create PDF: ${error.message}`)
+        } finally {
+            hideLoading()
+        }
+    }
+
     const actions = useMemo(
         () => (
             <>
@@ -105,6 +124,13 @@ export default function MermaidPreviewTool() {
                     onClick={() => downloadTextFile(value, 'diagram.mmd')}
                 >
                     Download
+                </Button>
+                <Button
+                    icon={<FileDown size={16} />}
+                    onClick={downloadPdf}
+                    title="Save as PDF (opens the print dialog)"
+                >
+                    PDF
                 </Button>
                 <RevertExample onClick={() => setValue(mermaidExample)} />
                 <Button

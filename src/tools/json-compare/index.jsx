@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Button, message } from 'antd'
+import { Button, Checkbox, message } from 'antd'
 import {
     Clipboard,
     Download,
@@ -7,91 +7,18 @@ import {
     Shuffle
 } from 'lucide-react'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
+import { useAutoRun } from '../../shared/hooks/useAutoRun.js'
 import FormatterInput from '../../shared/components/FormatterInput.jsx'
 import { copyText } from '../../shared/utils/clipboard.js'
 import { downloadTextFile } from '../../shared/utils/download.js'
 import { loadDraft, saveDraft } from '../../shared/utils/localDraft.js'
 import { leftJsonExample, rightJsonExample } from './example.js'
 import RevertExample from '../../shared/components/RevertExample.jsx'
+import { diffJson, diffStats, serializeDiff } from './diff.js'
 import './style.css'
 
 const leftDraftId = 'json-compare-left'
 const rightDraftId = 'json-compare-right'
-
-function isObject(value) {
-    return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
-
-function pathJoin(base, key) {
-    if (typeof key === 'number') return `${base}[${key}]`
-    return base ? `${base}.${key}` : key
-}
-
-function valuePreview(value) {
-    return JSON.stringify(value, null, 2)
-}
-
-function diffValues(left, right, path = '') {
-    if (Array.isArray(left) && Array.isArray(right)) {
-        const max = Math.max(left.length, right.length)
-        return Array.from({ length: max }).flatMap((_, index) => {
-            const itemPath = pathJoin(path, index)
-            if (index >= left.length)
-                return [{ type: 'added', path: itemPath, right: right[index] }]
-            if (index >= right.length)
-                return [{ type: 'removed', path: itemPath, left: left[index] }]
-            return diffValues(left[index], right[index], itemPath)
-        })
-    }
-
-    if (isObject(left) && isObject(right)) {
-        const keys = Array.from(
-            new Set([...Object.keys(left), ...Object.keys(right)])
-        ).sort()
-        return keys.flatMap((key) => {
-            const itemPath = pathJoin(path, key)
-            if (!(key in left))
-                return [{ type: 'added', path: itemPath, right: right[key] }]
-            if (!(key in right))
-                return [{ type: 'removed', path: itemPath, left: left[key] }]
-            return diffValues(left[key], right[key], itemPath)
-        })
-    }
-
-    if (JSON.stringify(left) !== JSON.stringify(right)) {
-        return [{ type: 'changed', path: path || '(root)', left, right }]
-    }
-
-    return []
-}
-
-function groupDiffs(diffs) {
-    return {
-        added: diffs.filter((item) => item.type === 'added'),
-        removed: diffs.filter((item) => item.type === 'removed'),
-        changed: diffs.filter((item) => item.type === 'changed')
-    }
-}
-
-function serializeDiffs(groups) {
-    return [
-        'Added',
-        ...groups.added.map(
-            (item) => `+ ${item.path}: ${valuePreview(item.right)}`
-        ),
-        '',
-        'Removed',
-        ...groups.removed.map(
-            (item) => `- ${item.path}: ${valuePreview(item.left)}`
-        ),
-        '',
-        'Changed',
-        ...groups.changed.map(
-            (item) =>
-                `~ ${item.path}: ${valuePreview(item.left)} -> ${valuePreview(item.right)}`
-        )
-    ].join('\n')
-}
 
 function JsonCompareEditor({ label, value, onChange }) {
     return (
@@ -108,41 +35,17 @@ function JsonCompareEditor({ label, value, onChange }) {
     )
 }
 
-function DiffGroup({ title, items }) {
+function DiffLine({ line }) {
+    const sign =
+        line.type === 'added' ? '+' : line.type === 'removed' ? '-' : ' '
+
     return (
-        <section className="json-compare-group">
-            <h2>{title}</h2>
-            {items.length ? (
-                <ul className="json-compare-list">
-                    {items.map((item) => (
-                        <li
-                            className="json-compare-item"
-                            key={`${item.type}-${item.path}`}
-                        >
-                            <div className="json-compare-path">{item.path}</div>
-                            {item.type === 'added' ? (
-                                <div className="json-compare-value">
-                                    Added: {valuePreview(item.right)}
-                                </div>
-                            ) : null}
-                            {item.type === 'removed' ? (
-                                <div className="json-compare-value">
-                                    Removed: {valuePreview(item.left)}
-                                </div>
-                            ) : null}
-                            {item.type === 'changed' ? (
-                                <div className="json-compare-value">
-                                    Before: {valuePreview(item.left)}\nAfter:{' '}
-                                    {valuePreview(item.right)}
-                                </div>
-                            ) : null}
-                        </li>
-                    ))}
-                </ul>
-            ) : (
-                <p className="json-compare-summary">No fields.</p>
-            )}
-        </section>
+        <div className={`json-compare-line is-${line.type}`}>
+            <span className="json-compare-line-sign" aria-hidden="true">
+                {sign}
+            </span>
+            <span className="json-compare-line-code">{line.text || ' '}</span>
+        </div>
     )
 }
 
@@ -153,8 +56,10 @@ export default function JsonCompareTool() {
     const [rightValue, setRightValue] = useState(() =>
         loadDraft(rightDraftId, rightJsonExample)
     )
-    const [groups, setGroups] = useState(() => groupDiffs([]))
+    const [compared, setCompared] = useState(null)
     const [error, setError] = useState('')
+    const [ignoreArrayOrder, setIgnoreArrayOrder] = useState(true)
+    const [showUnchanged, setShowUnchanged] = useState(true)
 
     useEffect(() => {
         saveDraft(leftDraftId, leftValue)
@@ -178,34 +83,57 @@ export default function JsonCompareTool() {
             } catch (err) {
                 throw new Error(`Invalid changed JSON: ${err.message}`)
             }
-            setGroups(groupDiffs(diffValues(leftParsed, rightParsed)))
+
+            setCompared({ left: leftParsed, right: rightParsed })
             setError('')
         } catch (err) {
-            setGroups(groupDiffs([]))
+            setCompared(null)
             setError(err.message)
         }
     }
 
+    useAutoRun(compare, [leftValue, rightValue])
+
     const swap = () => {
         setLeftValue(rightValue)
         setRightValue(leftValue)
-        setGroups(groupDiffs([]))
+        setCompared(null)
         setError('')
     }
 
+    const lines = useMemo(
+        () =>
+            compared
+                ? diffJson(compared.left, compared.right, { ignoreArrayOrder })
+                : [],
+        [compared, ignoreArrayOrder]
+    )
+
+    const stats = useMemo(() => diffStats(lines), [lines])
+
+    const visibleLines = useMemo(
+        () =>
+            showUnchanged
+                ? lines
+                : lines.filter((line) => line.type !== 'unchanged'),
+        [lines, showUnchanged]
+    )
+
+    const resultText = useMemo(() => serializeDiff(lines), [lines])
+
     const copy = async () => {
-        const copyResult = await copyText(serializeDiffs(groups))
+        const copyResult = await copyText(resultText)
         message[copyResult.ok ? 'success' : 'warning'](copyResult.message)
     }
 
     const resetExample = () => {
         setLeftValue(leftJsonExample)
         setRightValue(rightJsonExample)
-        setGroups(groupDiffs([]))
+        setCompared(null)
         setError('')
     }
 
-    const resultText = serializeDiffs(groups)
+    const hasChanges = stats.added + stats.removed > 0
 
     const actions = useMemo(
         () => (
@@ -228,7 +156,7 @@ export default function JsonCompareTool() {
                     onClick={() =>
                         downloadTextFile(
                             resultText,
-                            'json-compare.txt',
+                            'json-compare.diff.txt',
                             'text/plain'
                         )
                     }
@@ -242,9 +170,6 @@ export default function JsonCompareTool() {
     )
 
     useToolActions(actions)
-
-    const total =
-        groups.added.length + groups.removed.length + groups.changed.length
 
     return (
         <div className="tool-page json-compare-page">
@@ -269,14 +194,66 @@ export default function JsonCompareTool() {
                         <pre className="formatter-error">{error}</pre>
                     ) : (
                         <div className="json-compare-results">
-                            <p className="json-compare-summary">
-                                {total === 0
-                                    ? 'No differences yet. Click Compare to inspect JSON.'
-                                    : `${total} difference(s) found.`}
-                            </p>
-                            <DiffGroup title="Added" items={groups.added} />
-                            <DiffGroup title="Removed" items={groups.removed} />
-                            <DiffGroup title="Changed" items={groups.changed} />
+                            <div className="json-compare-toolbar">
+                                <div className="json-compare-options">
+                                    <Checkbox
+                                        checked={ignoreArrayOrder}
+                                        onChange={(event) =>
+                                            setIgnoreArrayOrder(
+                                                event.target.checked
+                                            )
+                                        }
+                                    >
+                                        Ignore array order
+                                    </Checkbox>
+                                    <Checkbox
+                                        checked={showUnchanged}
+                                        onChange={(event) =>
+                                            setShowUnchanged(event.target.checked)
+                                        }
+                                    >
+                                        Show unchanged
+                                    </Checkbox>
+                                </div>
+                                <div
+                                    className="json-compare-stats"
+                                    aria-live="polite"
+                                >
+                                    <span className="json-compare-stat is-added">
+                                        {stats.added} added
+                                    </span>
+                                    <span className="json-compare-stat is-removed">
+                                        {stats.removed} removed
+                                    </span>
+                                    <span className="json-compare-stat is-unchanged">
+                                        {stats.unchanged} unchanged
+                                    </span>
+                                </div>
+                            </div>
+                            {compared ? (
+                                visibleLines.length ? (
+                                    <div className="json-compare-diff">
+                                        {visibleLines.map((line, index) => (
+                                            <DiffLine
+                                                key={`${index}-${line.type}`}
+                                                line={line}
+                                            />
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p className="json-compare-empty">
+                                        {hasChanges
+                                            ? 'All changed lines are hidden by the current options.'
+                                            : 'No differences. Both JSON documents are equivalent.'}
+                                    </p>
+                                )
+                            ) : (
+                                <p className="json-compare-empty">
+                                    Paste two JSON documents and click Compare.
+                                    Object keys and array items are compared
+                                    regardless of order by default.
+                                </p>
+                            )}
                         </div>
                     )}
                 </section>

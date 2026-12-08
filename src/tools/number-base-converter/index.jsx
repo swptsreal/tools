@@ -3,6 +3,7 @@ import { Button, Input, Select } from 'antd'
 import { Binary } from 'lucide-react'
 import { SplitWorkspace } from '../../shared/components/SplitWorkspace.jsx'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
+import { useAutoRun } from '../../shared/hooks/useAutoRun.js'
 import './style.css'
 const bases = { Binary: 2, Octal: 8, Decimal: 10, Hex: 16 }
 function parse(value, base) {
@@ -13,6 +14,7 @@ export default function NumberBaseConverterTool() {
     const [base, setBase] = useState('Decimal')
     const [n, setN] = useState(255)
     const run = () => setN(parse(value, base))
+    useAutoRun(run, [value, base])
     useToolActions(
         useMemo(
             () => (

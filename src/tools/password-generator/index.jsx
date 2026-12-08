@@ -4,6 +4,7 @@ import { Clipboard, Download, RotateCcw, ShieldCheck } from 'lucide-react'
 import FormatterOutput from '../../shared/components/FormatterOutput.jsx'
 import { SplitWorkspace } from '../../shared/components/SplitWorkspace.jsx'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
+import { useAutoRun } from '../../shared/hooks/useAutoRun.js'
 import { copyText } from '../../shared/utils/clipboard.js'
 import { downloadTextFile } from '../../shared/utils/download.js'
 import { passwordDefaults } from './example.js'
@@ -47,6 +48,7 @@ export default function PasswordGeneratorTool() {
 
     const updateOption = (key, value) => setOptions((current) => ({ ...current, [key]: value }))
     const generate = () => setResult(generatePassword(options))
+    useAutoRun(generate, [options])
 
     const copy = async () => {
         const copyResult = await copyText(result)

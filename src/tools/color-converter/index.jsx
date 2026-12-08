@@ -3,6 +3,7 @@ import { Button, Input, message, Radio } from 'antd'
 import { Clipboard, Download, Palette } from 'lucide-react'
 import { SplitWorkspace } from '../../shared/components/SplitWorkspace.jsx'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
+import { useAutoRun } from '../../shared/hooks/useAutoRun.js'
 import FormatterOutput from '../../shared/components/FormatterOutput.jsx'
 import FormatterInput from '../../shared/components/FormatterInput.jsx'
 import { copyText } from '../../shared/utils/clipboard.js'
@@ -73,6 +74,8 @@ export default function ColorConverterTool() {
             setError(err.message)
         }
     }
+
+    useAutoRun(run, [value, outputFormat])
 
     const copy = async () => {
         const copyResult = await copyText(result || value)

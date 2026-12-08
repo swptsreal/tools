@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Button, Checkbox, Input, message, Upload } from 'antd'
-import { Clipboard, Download, FileUp, RotateCcw, Share2 } from 'lucide-react'
+import { Clipboard, Download, FileDown, FileUp, RotateCcw, Share2 } from 'lucide-react'
 import { SplitWorkspace } from '../../shared/components/SplitWorkspace.jsx'
 import FormatterInput from '../../shared/components/FormatterInput.jsx'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
@@ -15,6 +15,7 @@ import './markdown.css'
 import './style.css'
 import RevertExample from '../../shared/components/RevertExample.jsx'
 import { deserializeState, serializeState } from '../../shared/utils/share.js'
+import { exportMarkdownPdf } from '../../shared/utils/exportPdf.js'
 
 const toolId = 'markdown-preview'
 
@@ -77,6 +78,24 @@ export default function MarkdownPreviewTool() {
         )
     }
 
+    const downloadPdf = async () => {
+        const preview = document.querySelector('.markdown-preview')
+        if (!preview) {
+            message.warning('Preview is not ready yet.')
+            return
+        }
+
+        const hideLoading = message.loading('Generating PDF...', 0)
+        try {
+            await exportMarkdownPdf(preview)
+            message.success('PDF downloaded.')
+        } catch (error) {
+            message.error(`Could not create PDF: ${error.message}`)
+        } finally {
+            hideLoading()
+        }
+    }
+
     const actions = useMemo(
         () => (
             <>
@@ -97,6 +116,13 @@ export default function MarkdownPreviewTool() {
                     }
                 >
                     Download
+                </Button>
+                <Button
+                    icon={<FileDown size={16} />}
+                    onClick={downloadPdf}
+                    title="Save as PDF (opens the print dialog)"
+                >
+                    PDF
                 </Button>
                 <RevertExample onClick={() => setValue(markdownExample)} />
                 <Button

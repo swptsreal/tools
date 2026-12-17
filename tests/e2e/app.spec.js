@@ -764,6 +764,29 @@ test('json compare selection excludes diff gutter signs', async ({ page }) => {
     expect(selected).not.toContain('-')
 })
 
+test('formatter output Ctrl+A selects only the formatted output', async ({ page }) => {
+    await page.goto('/tools/json-formatter')
+    await page.locator('textarea').fill('{"name":"Useful Tools","count":2}')
+    await page.getByRole('button', { name: 'Format' }).click()
+
+    const wrap = page.locator('.formatter-output-wrap')
+    await page.locator('.fo-output').getByText('"name": "Useful Tools"').click()
+
+    await expect(wrap).toBeFocused()
+    await expect(page.locator('.fo-output')).toHaveCSS('cursor', 'text')
+    await page.keyboard.press('Control+a')
+
+    const selected = await page.evaluate(() =>
+        window.getSelection().toString()
+    )
+
+    expect(selected).toContain('"name": "Useful Tools"')
+    expect(selected).toContain('"count": 2')
+    expect(selected).not.toContain('JSON Formatter')
+    expect(selected).not.toContain('Search tools')
+    expect(selected).not.toContain('v0.1.0')
+})
+
 test('formatter output search opens on Ctrl+F and highlights matches', async ({ page }) => {
     await page.goto('/tools/json-formatter')
     await page.locator('textarea').fill('{"name":"Useful Tools","items":[1,2]}')

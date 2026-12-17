@@ -157,6 +157,7 @@ export default function FormatterOutput({ code, language }) {
     const [query, setQuery] = useState('')
     const [currentMatch, setCurrentMatch] = useState(0)
     const wrapRef = useRef(null)
+    const outputRef = useRef(null)
     const searchInputRef = useRef(null)
 
     useEffect(() => {
@@ -190,12 +191,49 @@ export default function FormatterOutput({ code, language }) {
     const goNext = useCallback(() => setCurrentMatch((m) => (totalMatches > 0 ? (m + 1) % totalMatches : 0)), [totalMatches])
     const goPrev = useCallback(() => setCurrentMatch((m) => (totalMatches > 0 ? (m - 1 + totalMatches) % totalMatches : 0)), [totalMatches])
 
+    const selectAllOutput = () => {
+        const output = outputRef.current
+        const selection = window.getSelection()
+
+        if (!output || !selection) return
+
+        const range = document.createRange()
+        range.selectNodeContents(output)
+        selection.removeAllRanges()
+        selection.addRange(range)
+    }
+
     const onKeyDown = (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+        const target = e.target
+        const isField =
+            target instanceof HTMLElement &&
+            (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')
+
+        if (
+            (e.ctrlKey || e.metaKey) &&
+            !e.altKey &&
+            e.key.toLowerCase() === 'a' &&
+            !isField
+        ) {
+            e.preventDefault()
+            selectAllOutput()
+            return
+        }
+
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
             setSearchOpen(true)
             setTimeout(() => searchInputRef.current?.focus(), 0)
             e.preventDefault()
         }
+    }
+
+    const onMouseDown = (e) => {
+        const target = e.target
+
+        if (!(target instanceof Element)) return
+        if (target.closest('button, input, textarea, select, a')) return
+
+        wrapRef.current?.focus({ preventScroll: true })
     }
 
     const onSearchKeyDown = (e) => {
@@ -244,6 +282,7 @@ export default function FormatterOutput({ code, language }) {
             className='formatter-output-wrap formatter-output'
             tabIndex={0}
             onKeyDown={onKeyDown}
+            onMouseDown={onMouseDown}
             ref={wrapRef}
             style={cssVars}
         >
@@ -267,7 +306,7 @@ export default function FormatterOutput({ code, language }) {
                     <button className='fo-search-close' onClick={() => { setSearchOpen(false); setQuery(''); setCurrentMatch(0) }}>×</button>
                 </div>
             )}
-            <div className='fo-output'>
+            <div className='fo-output' ref={outputRef}>
                 {lines.map(({ html, plain }, idx) => {
                     const isCollapsedLine = collapsed[idx] === true
                     const isOpenCollapsed = collapsed[idx] === 'open'

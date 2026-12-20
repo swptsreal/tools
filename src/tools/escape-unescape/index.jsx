@@ -5,6 +5,7 @@ import FormatterOutput from '../../shared/components/FormatterOutput.jsx'
 import FormatterInput from '../../shared/components/FormatterInput.jsx'
 import { SplitWorkspace } from '../../shared/components/SplitWorkspace.jsx'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
+import { useAutoRun } from '../../shared/hooks/useAutoRun.js'
 import { escapeUnescapeExample } from './example.js'
 import './style.css'
 function esc(text, mode) {
@@ -37,6 +38,7 @@ export default function EscapeUnescapeTool() {
         setResult(
             direction === 'Escape' ? esc(value, mode) : unesc(value, mode)
         )
+    useAutoRun(run, [value, mode, direction])
     useToolActions(
         useMemo(
             () => (

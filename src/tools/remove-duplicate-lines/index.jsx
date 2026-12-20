@@ -5,6 +5,7 @@ import FormatterOutput from '../../shared/components/FormatterOutput.jsx'
 import FormatterInput from '../../shared/components/FormatterInput.jsx'
 import { SplitWorkspace } from '../../shared/components/SplitWorkspace.jsx'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
+import { useAutoRun } from '../../shared/hooks/useAutoRun.js'
 import { copyText } from '../../shared/utils/clipboard.js'
 import { downloadTextFile } from '../../shared/utils/download.js'
 import { readTextFile } from '../../shared/utils/fileReader.js'
@@ -39,6 +40,7 @@ export default function RemoveDuplicateLinesTool() {
     const [removeEmpty, setRemoveEmpty] = useState(false)
 
     const run = () => { const next = removeDuplicateLines(value, { trimLines, ignoreCase, removeEmpty }); setResult(next.text); setSummary(`Removed ${next.removed} duplicate/empty lines`) }
+    useAutoRun(run, [value, trimLines, ignoreCase, removeEmpty])
     const openFile = async (file) => { setValue(await readTextFile(file)); setResult(''); setSummary(''); message.success('Da mo file.'); return false }
     const copy = async () => { const copyResult = await copyText(result || value); message[copyResult.ok ? 'success' : 'warning'](copyResult.message) }
 

@@ -4,6 +4,7 @@ import { BadgePlus, Clipboard, Download, RotateCcw } from 'lucide-react'
 import FormatterOutput from '../../shared/components/FormatterOutput.jsx'
 import { SplitWorkspace } from '../../shared/components/SplitWorkspace.jsx'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
+import { useAutoRun } from '../../shared/hooks/useAutoRun.js'
 import { copyText } from '../../shared/utils/clipboard.js'
 import { downloadTextFile } from '../../shared/utils/download.js'
 import { uuidExample } from './example.js'
@@ -31,6 +32,8 @@ export default function UuidGeneratorTool() {
         const safeCount = Math.min(Math.max(Number(count) || 1, 1), 100)
         setResult(Array.from({ length: safeCount }, generateUuid).join('\n'))
     }
+
+    useAutoRun(generate, [count])
 
     const copy = async () => {
         const copyResult = await copyText(result)

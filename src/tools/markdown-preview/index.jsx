@@ -22,6 +22,7 @@ import './markdown.css'
 import './style.css'
 import RevertExample from '../../shared/components/RevertExample.jsx'
 import { deserializeState, serializeState } from '../../shared/utils/share.js'
+import { exportMarkdownPdf } from '../../shared/utils/exportPdf.js'
 
 const toolId = 'markdown-preview'
 
@@ -86,39 +87,23 @@ export default function MarkdownPreviewTool() {
         )
     }
 
-    const exportPdf = async () => {
-        if (!previewRef.current) return
+    const downloadPdf = async () => {
+        const preview =
+            previewRef.current || document.querySelector('.markdown-preview')
+        if (!preview) {
+            message.warning('Preview is not ready yet.')
+            return
+        }
 
         setExporting(true)
+        const hideLoading = message.loading('Generating PDF...', 0)
         try {
-            const module = await import('html2pdf.js')
-            const html2pdf = module.default || module
-
-            await html2pdf()
-                .set({
-                    margin: [12, 12, 12, 12],
-                    filename: 'document.pdf',
-                    image: { type: 'jpeg', quality: 0.98 },
-                    html2canvas: {
-                        scale: 2,
-                        useCORS: true,
-                        backgroundColor: '#ffffff',
-                        logging: false
-                    },
-                    jsPDF: {
-                        unit: 'mm',
-                        format: 'a4',
-                        orientation: 'portrait'
-                    },
-                    pagebreak: { mode: ['css', 'legacy'] }
-                })
-                .from(previewRef.current)
-                .save()
-
-            message.success('Đã xuất PDF.')
+            await exportMarkdownPdf(preview)
+            message.success('PDF downloaded.')
         } catch (error) {
-            message.error(`Không xuất được PDF: ${error.message}`)
+            message.error(`Could not create PDF: ${error.message}`)
         } finally {
+            hideLoading()
             setExporting(false)
         }
     }
@@ -146,10 +131,11 @@ export default function MarkdownPreviewTool() {
                 </Button>
                 <Button
                     icon={<FileDown size={16} />}
-                    onClick={exportPdf}
+                    onClick={downloadPdf}
                     loading={exporting}
+                    title="Download as PDF"
                 >
-                    Export PDF
+                    PDF
                 </Button>
                 <RevertExample onClick={() => setValue(markdownExample)} />
                 <Button

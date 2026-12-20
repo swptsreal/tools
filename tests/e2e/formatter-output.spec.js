@@ -27,7 +27,7 @@ test('formatter output copies code without line numbers or fold arrows', async (
     const clipboard = await page.evaluate(() => navigator.clipboard.readText())
 
     expect(clipboard.replace(/\r\n/g, '\n')).toBe(
-        '{\n    "a": {\n        "b": 1\n    },\n    "c": 2\n}'
+        '{\n  "a": {\n    "b": 1\n  },\n  "c": 2\n}'
     )
 })
 

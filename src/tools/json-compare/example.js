@@ -9,12 +9,12 @@ export const leftJsonExample = `{
 }`
 
 export const rightJsonExample = `{
-  "name": "Useful Tools",
-  "version": 2,
-  "features": ["offline", "formatter", "compare"],
   "settings": {
-    "theme": "calm",
-    "drafts": true
+    "drafts": true,
+    "theme": "calm"
   },
+  "features": ["compare", "formatter", "offline"],
+  "version": 2,
+  "name": "Useful Tools",
   "status": "active"
 }`

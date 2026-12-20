@@ -3,6 +3,7 @@ import { Button, Input, message, Radio, Upload } from 'antd'
 import { Clipboard, Download, FileSpreadsheet, FileUp } from 'lucide-react'
 import { SplitWorkspace } from '../../shared/components/SplitWorkspace.jsx'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
+import { useAutoRun } from '../../shared/hooks/useAutoRun.js'
 import FormatterOutput from '../../shared/components/FormatterOutput.jsx'
 import FormatterInput from '../../shared/components/FormatterInput.jsx'
 import { copyText } from '../../shared/utils/clipboard.js'
@@ -94,6 +95,8 @@ export default function CsvJsonConverterTool() {
         }
         convertCsvToJson()
     }
+
+    useAutoRun(convert, [value, direction, delimiter])
 
     const openFile = async (file) => {
         setValue(await readTextFile(file))

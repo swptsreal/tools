@@ -11,10 +11,16 @@
     tab-size: 4;
 }
 
+.formatter-output-wrap:focus-visible {
+    outline: 2px solid var(--fo-accent);
+    outline-offset: -2px;
+}
+
 .fo-output {
     padding: 8px 0;
     min-width: 0;
     max-width: 100%;
+    cursor: text;
 }
 
 .fo-line {

@@ -11,10 +11,10 @@ test('exports the Markdown preview as a PDF', async ({ page }) => {
     await expect(page.locator('.markdown-preview h1')).toContainText('PDF Export')
 
     const downloadPromise = page.waitForEvent('download')
-    await page.getByRole('button', { name: 'Export PDF' }).click()
+    await page.getByRole('button', { name: 'PDF' }).click()
     const download = await downloadPromise
 
-    expect(download.suggestedFilename()).toBe('document.pdf')
+    expect(download.suggestedFilename()).toBe('markdown-preview.pdf')
 
     const path = await download.path()
     const buffer = await readFile(path)

@@ -3,6 +3,7 @@ import { Button, Input, message, Radio, Upload } from 'antd'
 import { Clipboard, Database, Download, FileUp } from 'lucide-react'
 import { SplitWorkspace } from '../../shared/components/SplitWorkspace.jsx'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
+import { useAutoRun } from '../../shared/hooks/useAutoRun.js'
 import { copyText } from '../../shared/utils/clipboard.js'
 import { downloadTextFile } from '../../shared/utils/download.js'
 import { readTextFile } from '../../shared/utils/fileReader.js'
@@ -31,6 +32,8 @@ export default function SqlFormatterTool() {
             setError(`Invalid SQL: ${err.message}`)
         }
     }
+
+    useAutoRun(formatSql, [value, keywordCase])
 
     const openFile = async (file) => {
         setValue(await readTextFile(file))

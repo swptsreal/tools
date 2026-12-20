@@ -3,6 +3,7 @@ import { Button, Input, Select } from 'antd'
 import { Ruler } from 'lucide-react'
 import { SplitWorkspace } from '../../shared/components/SplitWorkspace.jsx'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
+import { useAutoRun } from '../../shared/hooks/useAutoRun.js'
 import './style.css'
 
 const units = {
@@ -51,6 +52,7 @@ export default function UnitConverterTool() {
     const [to, setTo] = useState('Kilometer')
     const [result, setResult] = useState('')
     const run = () => setResult(convert(value, category, from, to))
+    useAutoRun(run, [value, category, from, to])
     useToolActions(
         useMemo(
             () => (

@@ -10,6 +10,7 @@ async function getMermaid() {
         mermaidInstance.initialize({
             startOnLoad: false,
             theme: 'default',
+            htmlLabels: false,
             securityLevel: 'strict',
             suppressErrorRendering: true,
             suppressErrorLogging: true
@@ -31,7 +32,7 @@ export function MarkdownPreview({ value, lineBreaks, previewRef }) {
         let cancelled = false
         async function renderPreview() {
             let nextHtml = parse(value, { breaks: lineBreaks })
-            const matches = [...nextHtml.matchAll(/<code class="language-mermaid">([\s\S]*?)<\/code>/g)]
+            const matches = [...nextHtml.matchAll(/<pre><code class="language-mermaid">([\s\S]*?)<\/code><\/pre>/g)]
 
             for (let index = 0; index < matches.length; index += 1) {
                 try {

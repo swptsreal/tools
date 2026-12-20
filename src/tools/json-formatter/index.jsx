@@ -3,6 +3,7 @@ import { Button, Checkbox, Input, message, Radio, Upload } from 'antd'
 import { Braces, Clipboard, Download, FileUp, Shrink } from 'lucide-react'
 import { SplitWorkspace } from '../../shared/components/SplitWorkspace.jsx'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
+import { useAutoRun } from '../../shared/hooks/useAutoRun.js'
 import { copyText } from '../../shared/utils/clipboard.js'
 import { downloadTextFile } from '../../shared/utils/download.js'
 import { readTextFile } from '../../shared/utils/fileReader.js'
@@ -46,6 +47,8 @@ export default function JsonFormatterTool() {
         }
     }
 
+    useAutoRun(run, [value, spacing, sortKeys])
+
     const openFile = async (file) => {
         setValue(await readTextFile(file))
         setResult('')
@@ -71,7 +74,7 @@ export default function JsonFormatterTool() {
                 <Upload beforeUpload={openFile} showUploadList={false} accept=".json,.txt">
                     <Button icon={<FileUp size={16} />}>Open</Button>
                 </Upload>
-                <Button icon={<Braces size={16} />} type="primary" onClick={() => run(4)}>Format</Button>
+                <Button icon={<Braces size={16} />} type="primary" onClick={() => run(spacing)}>Format</Button>
                 <Button icon={<Shrink size={16} />} onClick={() => run(0)}>Minify</Button>
                 <Button icon={<Clipboard size={16} />} onClick={copy}>Copy</Button>
                 <Button icon={<Download size={16} />} onClick={() => downloadTextFile(result || value, 'formatted.json', 'application/json')}>Download</Button>

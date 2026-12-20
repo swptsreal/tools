@@ -170,4 +170,27 @@ test.describe('Branding and SEO', () => {
             expect(response.status(), `Expected 200 for ${assetPath}`).toBe(200)
         }
     })
+
+    test('handles trailing-slash tool routes cleanly and normalizes canonical URL', async ({
+        page
+    }) => {
+        await page.goto('/tools/json-formatter/')
+
+        await expect(page.locator('h1')).toHaveText('JSON Formatter')
+        await expect(page).toHaveTitle(/JSON Formatter.*Useful Tools/)
+
+        const canonical = await page
+            .locator('link[rel="canonical"]')
+            .getAttribute('href')
+        expect(canonical).toMatch(/\/tools\/json-formatter$/)
+    })
+
+    test('uses https://tools.sonpt.dev in robots.txt and static head defaults', async ({
+        request
+    }) => {
+        const robotsResponse = await request.get('/robots.txt')
+        expect(robotsResponse.status()).toBe(200)
+        const robotsText = await robotsResponse.text()
+        expect(robotsText).toContain('Sitemap: https://tools.sonpt.dev/sitemap.xml')
+    })
 })

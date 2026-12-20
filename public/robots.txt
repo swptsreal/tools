@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://useful-tools.app/sitemap.xml
+Sitemap: https://tools.sonpt.dev/sitemap.xml

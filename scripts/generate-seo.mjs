@@ -19,12 +19,7 @@ if (!fs.existsSync(indexHtmlPath)) {
 }
 
 const resolvedSiteUrl =
-    normalizeSiteUrl(
-        process.env.VITE_SITE_URL ||
-            process.env.URL ||
-            process.env.CF_PAGES_URL ||
-            process.env.VERCEL_URL
-    ) || DEFAULT_SITE_URL
+    normalizeSiteUrl(process.env.VITE_SITE_URL) || DEFAULT_SITE_URL
 
 function escapeHtml(value) {
     return String(value)
@@ -113,14 +108,16 @@ const homeLinks = toolSeoList
 const homeNoscript = `<main><h1>${escapeHtml(SITE_NAME)}</h1><p>${escapeHtml(homeMeta.description)}</p><ul>${homeLinks}</ul></main>`
 fs.writeFileSync(indexHtmlPath, applyMetaToHtml(baseHtml, homeMeta, homeNoscript), 'utf8')
 
-// 2. Generate pre-rendered meta HTML for every tool route
+// 2. Generate flat pre-rendered meta HTML for every tool route (/tools/<id>.html)
+// Flat files avoid Cloudflare Pages / Netlify 308 trailing-slash redirects on /tools/<id>.
+const toolsDistDir = path.join(distDir, 'tools')
+fs.mkdirSync(toolsDistDir, { recursive: true })
+
 for (const tool of toolSeoList) {
     const toolMeta = buildPageMeta(tool, resolvedSiteUrl, toolSeoList)
     const toolNoscript = `<main><h1>${escapeHtml(tool.name)}</h1><p>${escapeHtml(tool.seoDescription)}</p><p>Enable JavaScript to use ${escapeHtml(tool.name)} offline in ${escapeHtml(SITE_NAME)}.</p></main>`
-    const toolDir = path.join(distDir, 'tools', tool.id)
-    fs.mkdirSync(toolDir, { recursive: true })
     fs.writeFileSync(
-        path.join(toolDir, 'index.html'),
+        path.join(toolsDistDir, `${tool.id}.html`),
         applyMetaToHtml(baseHtml, toolMeta, toolNoscript),
         'utf8'
     )

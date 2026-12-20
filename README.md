@@ -46,15 +46,15 @@ http://localhost:5173
 npm run build
 ```
 
-Để gắn đúng tên miền chính thức vào thẻ `canonical`, Open Graph, `sitemap.xml` và `robots.txt` khi build production, đặt biến môi trường `VITE_SITE_URL` (script build cũng tự nhận `URL` trên Netlify, `CF_PAGES_URL` trên Cloudflare Pages và `VERCEL_URL` trên Vercel):
+Mặc định build sử dụng tên miền chính thức `https://tools.sonpt.dev` cho thẻ `canonical`, Open Graph, `sitemap.xml` và `robots.txt` (không bị ghi đè bởi preview URL của Cloudflare Pages). Có thể tùy biến bằng biến môi trường `VITE_SITE_URL`:
 
 ```bash
-VITE_SITE_URL=https://your-domain.com npm run build
+VITE_SITE_URL=https://tools.sonpt.dev npm run build
 ```
 
 Lệnh build sẽ tự động sinh:
 - `dist/sitemap.xml` và `dist/robots.txt` cho toàn bộ 37 công cụ.
-- `dist/tools/<id>/index.html` đã pre-render sẵn `<title>`, `<meta name="description">`, Open Graph, Twitter Card và JSON-LD riêng cho từng công cụ.
+- `dist/tools/<id>.html` (file phẳng để Cloudflare Pages phục vụ trực tiếp HTTP 200 tại `/tools/<id>` không redirect `308`) đã pre-render sẵn `<title>`, `<meta name="description">`, Open Graph, Twitter Card và JSON-LD riêng cho từng công cụ.
 
 ## Xem Bản Build
 

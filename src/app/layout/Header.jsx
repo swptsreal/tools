@@ -7,9 +7,10 @@ import { tools } from '../../tools/registry.js'
 
 export function AppHeader({ actions, onOpenNavigation }) {
     const { pathname } = useLocation()
+    const normalizedPath = pathname.replace(/\/+$/, '') || '/'
     const activeTool = useMemo(
-        () => tools.find((tool) => pathname === `/tools/${tool.id}`),
-        [pathname]
+        () => tools.find((tool) => normalizedPath === `/tools/${tool.id}`),
+        [normalizedPath]
     )
 
     return (

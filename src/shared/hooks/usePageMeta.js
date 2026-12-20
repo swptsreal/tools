@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import {
+    DEFAULT_SITE_URL,
     OG_IMAGE_ALT,
     OG_IMAGE_HEIGHT,
     OG_IMAGE_WIDTH,
@@ -53,10 +54,16 @@ export function usePageMeta() {
     const { pathname } = useLocation()
 
     useEffect(() => {
-        const match = pathname.match(/^\/tools\/([^/]+)$/)
+        const normalizedPath = pathname.replace(/\/+$/, '') || '/'
+        const match = normalizedPath.match(/^\/tools\/([^/]+)$/)
         const tool = match ? toolSeoById[match[1]] : null
         const configuredOrigin = normalizeSiteUrl(import.meta.env.VITE_SITE_URL)
-        const origin = configuredOrigin || window.location.origin
+        const isLocalHost =
+            window.location.hostname === 'localhost' ||
+            window.location.hostname === '127.0.0.1'
+        const origin =
+            configuredOrigin ||
+            (isLocalHost ? window.location.origin : DEFAULT_SITE_URL)
         const meta = buildPageMeta(tool, origin, toolSeoList)
 
         document.documentElement.lang = SITE_LANG

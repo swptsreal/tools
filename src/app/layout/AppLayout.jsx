@@ -5,9 +5,11 @@ import { AppHeader } from './Header.jsx'
 import { Sidebar } from './Sidebar.jsx'
 import { AppFooter } from './Footer.jsx'
 import { ToolChromeProvider } from '../../shared/components/ToolChromeContext.jsx'
+import { usePageMeta } from '../../shared/hooks/usePageMeta.js'
 import './layout.css'
 
 export function AppLayout() {
+    usePageMeta()
     const [actions, setActions] = useState(null)
     const [isNavOpen, setIsNavOpen] = useState(false)
     const { pathname } = useLocation()

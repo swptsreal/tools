@@ -12,17 +12,35 @@ export default defineConfig({
             },
             manifest: {
                 short_name: 'Useful Tools',
-                name: 'Useful Tools',
+                name: 'Useful Tools — Offline Web Utilities',
+                description:
+                    '37+ free offline web utilities for developers and daily tasks — formatters, previews, converters, encoders, generators, text, and image tools.',
                 icons: [
                     {
                         src: 'favicon.ico',
-                        sizes: '64x64 32x32 24x24 16x16',
+                        sizes: '48x48 32x32 16x16',
                         type: 'image/x-icon'
+                    },
+                    {
+                        src: 'logo192.png',
+                        sizes: '192x192',
+                        type: 'image/png'
+                    },
+                    {
+                        src: 'logo512.png',
+                        sizes: '512x512',
+                        type: 'image/png'
+                    },
+                    {
+                        src: 'logo512-maskable.png',
+                        sizes: '512x512',
+                        type: 'image/png',
+                        purpose: 'maskable'
                     }
                 ],
                 start_url: '.',
                 display: 'standalone',
-                theme_color: '#ffffff',
+                theme_color: '#2563eb',
                 background_color: '#f8fafc'
             }
         })

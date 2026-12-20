@@ -29,13 +29,8 @@
     display: none;
 }
 
-.fo-output {
-    counter-reset: fo-line;
-}
-
 .fo-line::before {
-    counter-increment: fo-line;
-    content: counter(fo-line);
+    content: attr(data-line-num);
     display: inline-block;
     min-width: 3ch;
     text-align: right;
@@ -68,6 +63,16 @@
     flex-shrink: 0;
     line-height: 1;
     border-radius: 2px;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.fo-fold-toggle::before {
+    content: '▼';
+}
+
+.fo-fold-toggle--collapsed::before {
+    content: '▶';
 }
 
 .fo-fold-toggle:hover {

@@ -9,6 +9,7 @@ Dự án giúp xử lý các tác vụ nhỏ hằng ngày mà không cần mở 
 - Xem trước Mermaid diagram.
 - Xem trước Markdown.
 - Format, convert, encode/decode dữ liệu.
+- Xử lý và chuyển đổi ảnh ngay trên trình duyệt.
 - Tạo nhanh UUID, password, hash hoặc dữ liệu mẫu.
 - Làm việc hoàn toàn cục bộ, không gửi dữ liệu ra ngoài.
 
@@ -45,6 +46,16 @@ http://localhost:5173
 npm run build
 ```
 
+Để gắn đúng tên miền chính thức vào thẻ `canonical`, Open Graph, `sitemap.xml` và `robots.txt` khi build production, đặt biến môi trường `VITE_SITE_URL` (script build cũng tự nhận `URL` trên Netlify, `CF_PAGES_URL` trên Cloudflare Pages và `VERCEL_URL` trên Vercel):
+
+```bash
+VITE_SITE_URL=https://your-domain.com npm run build
+```
+
+Lệnh build sẽ tự động sinh:
+- `dist/sitemap.xml` và `dist/robots.txt` cho toàn bộ 37 công cụ.
+- `dist/tools/<id>/index.html` đã pre-render sẵn `<title>`, `<meta name="description">`, Open Graph, Twitter Card và JSON-LD riêng cho từng công cụ.
+
 ## Xem Bản Build
 
 ```bash
@@ -72,6 +83,7 @@ Tác dụng:
 - Soạn README, note, tài liệu ngắn.
 - Preview bảng, code block, heading, list.
 - Hỗ trợ Mermaid block trong Markdown.
+- Xuất bản preview trực tiếp ra PDF.
 
 ### Preview
 
@@ -93,7 +105,13 @@ Tác dụng:
 - JSON YAML Converter: đổi JSON sang YAML và YAML đơn giản sang JSON.
 - CSV JSON Converter: đổi CSV sang JSON array và JSON array sang CSV.
 - Timestamp Converter: đổi Unix timestamp sang ngày giờ và ngược lại.
-- Color Converter: đổi HEX sang RGB và HSL.
+- Color Converter: đổi HEX, RGB, HSL và HSV.
+
+### Image
+
+- Image Converter: đổi PNG, JPEG, WebP và chỉnh quality, xem dung lượng trước/sau.
+- Image Resizer: đổi kích thước ảnh, giữ tỉ lệ khung hình và chọn định dạng đầu ra.
+- Image Base64: chuyển ảnh sang Base64 data URL và giải mã Base64 trở lại ảnh.
 
 ### Encoder / Decoder
 

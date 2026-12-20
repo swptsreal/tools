@@ -20,6 +20,16 @@
 .markdown-preview h2,
 .markdown-preview h3 {
     line-height: 1.25;
+    break-after: avoid-page;
+    page-break-after: avoid;
+}
+
+.markdown-preview pre,
+.markdown-preview table,
+.markdown-preview .mermaid-diagram,
+.markdown-preview img {
+    break-inside: avoid;
+    page-break-inside: avoid;
 }
 
 .markdown-preview pre {

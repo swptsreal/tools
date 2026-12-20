@@ -282,12 +282,11 @@ export default function FormatterOutput({ code, language }) {
                                     className={`fo-fold-toggle${isOpenCollapsed ? ' fo-fold-toggle--collapsed' : ''}`}
                                     onClick={() => toggleFold(idx)}
                                     aria-label={isOpenCollapsed ? 'Expand' : 'Collapse'}
+                                    aria-expanded={!isOpenCollapsed}
                                     tabIndex={-1}
-                                >
-                                    {isOpenCollapsed ? '▶' : '▼'}
-                                </button>
+                                />
                             ) : (
-                                <span className='fo-fold-spacer' />
+                                <span className='fo-fold-spacer' aria-hidden='true' />
                             )}
                             <span className='fo-code' dangerouslySetInnerHTML={{ __html: displayHtml || ' ' }} />
                             {isOpenCollapsed && <span className='fo-fold-placeholder'>…</span>}

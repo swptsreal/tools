@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { NavLink } from 'react-router-dom'
-import { Wrench } from 'lucide-react'
+import { BrandLogo } from '../../shared/components/BrandLogo.jsx'
 import { tools } from '../../tools/registry.js'
 
 export function Sidebar({ className = '', onNavigate }) {
@@ -14,7 +14,7 @@ export function Sidebar({ className = '', onNavigate }) {
     return (
         <aside className={`app-sidebar ${className}`.trim()}>
             <div className="brand sidebar-brand">
-                <Wrench size={20} />
+                <BrandLogo size={24} />
                 <strong>Useful Tools</strong>
             </div>
             {Object.entries(groups).map(([group, groupTools]) => (

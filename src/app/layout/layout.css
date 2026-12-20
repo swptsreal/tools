@@ -47,6 +47,11 @@
     font-size: 18px;
 }
 
+.brand-logo {
+    flex: 0 0 auto;
+    display: block;
+}
+
 .brand span,
 .header-tool p,
 .app-footer {

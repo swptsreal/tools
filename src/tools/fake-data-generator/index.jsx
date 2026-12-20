@@ -297,7 +297,7 @@ export default function FakeDataGeneratorTool() {
                     type="primary"
                     onClick={generate}
                 >
-                    Generate
+                    Generate Data
                 </Button>
                 <Button icon={<Clipboard size={16} />} onClick={copy}>
                     Copy
@@ -409,7 +409,7 @@ export default function FakeDataGeneratorTool() {
                     </div>
 
                     <Button type="primary" icon={<Database size={16} />} onClick={generate}>
-                        Generate
+                        Generate Data
                     </Button>
                 </div>
                 <div className="fake-gen-output-panel">

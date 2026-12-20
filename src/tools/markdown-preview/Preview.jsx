@@ -24,7 +24,7 @@ function decodeHtml(html) {
     return textarea.value
 }
 
-export function MarkdownPreview({ value, lineBreaks }) {
+export function MarkdownPreview({ value, lineBreaks, previewRef }) {
     const [html, setHtml] = useState('')
 
     useEffect(() => {
@@ -61,6 +61,7 @@ export function MarkdownPreview({ value, lineBreaks }) {
 
     return (
         <article
+            ref={previewRef}
             className="markdown-preview"
             dangerouslySetInnerHTML={{ __html: html }}
         />

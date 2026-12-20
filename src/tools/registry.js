@@ -10,12 +10,14 @@ import {
     BadgePlus,
     Database,
     FileCode2,
+    FileImage,
     FileType,
     FileJson,
     FileSpreadsheet,
     FileText,
     Fingerprint,
     GitCompareArrows,
+    Image,
     KeyRound,
     LetterText,
     Link,
@@ -23,6 +25,7 @@ import {
     Palette,
     Regex,
     Ruler,
+    Scaling,
     ShieldCheck,
     Workflow
 } from 'lucide-react'
@@ -206,6 +209,31 @@ export const tools = [
         description: 'Convert HEX, RGB, HSL, and HSV colors offline.',
         icon: Palette,
         Component: lazy(() => import('./color-converter/index.jsx'))
+    },
+    {
+        id: 'image-converter',
+        name: 'Image Converter',
+        group: 'Image',
+        description: 'Convert PNG, JPEG, and WebP images offline.',
+        icon: Image,
+        Component: lazy(() => import('./image-converter/index.jsx'))
+    },
+    {
+        id: 'image-resizer',
+        name: 'Image Resizer',
+        group: 'Image',
+        description: 'Resize images while keeping aspect ratio offline.',
+        icon: Scaling,
+        Component: lazy(() => import('./image-resizer/index.jsx'))
+    },
+    {
+        id: 'image-base64',
+        name: 'Image Base64',
+        group: 'Image',
+        description:
+            'Encode images to Base64 and decode Base64 images offline.',
+        icon: FileImage,
+        Component: lazy(() => import('./image-base64/index.jsx'))
     },
     {
         id: 'text-diff',

@@ -1,0 +1,242 @@
+.image-tool-panel {
+    display: flex;
+    min-height: 100%;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    background: #ffffff;
+}
+
+.image-result-panel {
+    background: #f8fafc;
+}
+
+.image-dropzone {
+    display: flex;
+    min-height: 152px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 18px;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 12px;
+    background: #f8fafc;
+    color: #475569;
+    text-align: center;
+    transition:
+        border-color 0.15s ease,
+        background 0.15s ease;
+}
+
+.image-dropzone.is-dragging {
+    border-color: #2563eb;
+    background: #eff6ff;
+}
+
+.image-dropzone strong {
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.image-dropzone span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.image-dropzone .ant-btn {
+    margin-top: 6px;
+}
+
+.image-dropzone-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    border: 0;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.image-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.image-card-head {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.image-card-head strong {
+    min-width: 0;
+    overflow: hidden;
+    color: #1e293b;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.image-card-head span {
+    flex: 0 0 auto;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.image-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e0f2fe;
+    color: #0369a1 !important;
+    font-weight: 600;
+}
+
+.image-preview {
+    display: flex;
+    min-width: 0;
+    min-height: 150px;
+    max-height: 38vh;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: repeating-conic-gradient(#f1f5f9 0% 25%, #ffffff 0% 50%) 50% / 16px 16px;
+}
+
+.image-preview img {
+    display: block;
+    max-width: 100%;
+    max-height: 34vh;
+    object-fit: contain;
+}
+
+.image-preview-empty {
+    min-height: 180px;
+    border-style: dashed;
+    background: #f8fafc;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.image-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.image-facts span {
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 12px;
+}
+
+.image-result-panel .image-facts span {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+}
+
+.image-size-comparison {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 13px;
+}
+
+.image-size-comparison strong {
+    color: #0f172a;
+}
+
+.image-empty-state {
+    display: flex;
+    min-height: 220px;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    background: #f8fafc;
+    color: #64748b;
+    text-align: center;
+}
+
+.image-error {
+    margin: 0;
+    padding: 14px;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    background: #fef2f2;
+    color: #991b1b;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.image-quality-control {
+    display: flex;
+    min-width: 150px;
+    align-items: center;
+    gap: 8px;
+}
+
+.image-quality-control .ant-slider {
+    min-width: 90px;
+    margin-inline: 4px;
+}
+
+.image-quality-value {
+    min-width: 34px;
+    color: #475569;
+    font-size: 12px;
+    text-align: right;
+}
+
+.image-base64-output {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.image-base64-output .formatter-output-wrap {
+    min-height: 220px;
+    flex: 1;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.image-dimension-input {
+    width: 88px;
+}
+
+@media (max-width: 800px) {
+    .image-preview {
+        max-height: 30vh;
+    }
+
+    .image-preview img {
+        max-height: 27vh;
+    }
+
+    .image-tool-panel {
+        padding: 12px;
+    }
+}

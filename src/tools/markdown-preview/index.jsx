@@ -1,6 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Checkbox, Input, message, Upload } from 'antd'
-import { Clipboard, Download, FileUp, RotateCcw, Share2 } from 'lucide-react'
+import {
+    Clipboard,
+    Download,
+    FileDown,
+    FileUp,
+    RotateCcw,
+    Share2
+} from 'lucide-react'
 import { SplitWorkspace } from '../../shared/components/SplitWorkspace.jsx'
 import FormatterInput from '../../shared/components/FormatterInput.jsx'
 import { useToolActions } from '../../shared/components/ToolChromeContext.jsx'
@@ -39,6 +46,8 @@ export default function MarkdownPreviewTool() {
     const [initialState] = useState(() => getInitialState())
     const [value, setValue] = useState(initialState.code)
     const [lineBreaks, setLineBreaks] = useState(initialState.lineBreaks)
+    const [exporting, setExporting] = useState(false)
+    const previewRef = useRef(null)
     const debouncedValue = useDebouncedValue(value, 300)
 
     useEffect(() => {
@@ -77,6 +86,43 @@ export default function MarkdownPreviewTool() {
         )
     }
 
+    const exportPdf = async () => {
+        if (!previewRef.current) return
+
+        setExporting(true)
+        try {
+            const module = await import('html2pdf.js')
+            const html2pdf = module.default || module
+
+            await html2pdf()
+                .set({
+                    margin: [12, 12, 12, 12],
+                    filename: 'document.pdf',
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: {
+                        scale: 2,
+                        useCORS: true,
+                        backgroundColor: '#ffffff',
+                        logging: false
+                    },
+                    jsPDF: {
+                        unit: 'mm',
+                        format: 'a4',
+                        orientation: 'portrait'
+                    },
+                    pagebreak: { mode: ['css', 'legacy'] }
+                })
+                .from(previewRef.current)
+                .save()
+
+            message.success('Đã xuất PDF.')
+        } catch (error) {
+            message.error(`Không xuất được PDF: ${error.message}`)
+        } finally {
+            setExporting(false)
+        }
+    }
+
     const actions = useMemo(
         () => (
             <>
@@ -98,6 +144,13 @@ export default function MarkdownPreviewTool() {
                 >
                     Download
                 </Button>
+                <Button
+                    icon={<FileDown size={16} />}
+                    onClick={exportPdf}
+                    loading={exporting}
+                >
+                    Export PDF
+                </Button>
                 <RevertExample onClick={() => setValue(markdownExample)} />
                 <Button
                     type="primary"
@@ -108,7 +161,7 @@ export default function MarkdownPreviewTool() {
                 </Button>
             </>
         ),
-        [value]
+        [exporting, value]
     )
 
     useToolActions(actions)
@@ -141,6 +194,7 @@ export default function MarkdownPreviewTool() {
                     <MarkdownPreview
                         value={debouncedValue}
                         lineBreaks={lineBreaks}
+                        previewRef={previewRef}
                     />
                 }
             />

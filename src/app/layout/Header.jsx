@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Button } from 'antd'
-import { Menu, Wrench } from 'lucide-react'
+import { Menu } from 'lucide-react'
+import { BrandLogo } from '../../shared/components/BrandLogo.jsx'
 import { tools } from '../../tools/registry.js'
 
 export function AppHeader({ actions, onOpenNavigation }) {
@@ -15,7 +16,7 @@ export function AppHeader({ actions, onOpenNavigation }) {
         <header className="app-header">
             <div className="mobile-header-row">
                 <div className="mobile-header-brand">
-                    <Wrench size={18} />
+                    <BrandLogo size={22} />
                     <strong>Useful Tools</strong>
                 </div>
                 <Button
